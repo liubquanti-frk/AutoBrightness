@@ -1,0 +1,18 @@
+# Збірка
+bin/
+obj/
+publish/
+publish-sc/
+*.msi
+*.wixpdb
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Інше
+*.log
+Thumbs.db

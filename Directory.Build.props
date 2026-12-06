@@ -1,0 +1,6 @@
+<Project>
+  <!-- Єдине місце для версії: її використовують і програма, і MSI-інсталятор -->
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+</Project>

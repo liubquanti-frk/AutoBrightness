@@ -1,0 +1,16 @@
+﻿<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <PropertyGroup>
+    <OutputName>AutoBrightness-$(Version)-x64</OutputName>
+    <Platform>x64</Platform>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <DefineConstants>Version=$(Version);PublishDir=..\publish-sc\;IconPath=..\app.ico</DefineConstants>
+    <!-- ICE43/ICE57: звичайний ярлик і HKCU-значення автозапуску в пакеті для всієї машини — свідомо -->
+    <SuppressIces>ICE43;ICE57</SuppressIces>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+</Project>
