@@ -63,6 +63,16 @@ dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile
 MSI з'явиться в `installer\bin\x64\Release\`. Версія задається в одному місці —
 `Directory.Build.props`; при її збільшенні новий MSI оновлює попередню версію.
 
+## Випуск нової версії
+
+1. Збільште `<Version>` у `Directory.Build.props` (формат `1.2.3`).
+2. Закомітьте й запуште в `main`.
+
+GitHub Actions (`.github/workflows/release.yml`) сам збере MSI і створить реліз
+з тегом `v1.2.3` та автоматично згенерованим списком змін. Якщо реліз з такою
+версією вже існує, workflow нічого не робить. Його також можна запустити вручну
+на вкладці **Actions → Release MSI → Run workflow**.
+
 ## Структура
 
 | Файл | Призначення |

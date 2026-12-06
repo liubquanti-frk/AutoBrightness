@@ -1,0 +1,68 @@
+# Збирає MSI і публікує GitHub Release, коли змінюється версія в Directory.Build.props.
+# Реліз створюється з тегом v<версія>; якщо такий реліз уже є — нічого не робить.
+name: Release MSI
+
+on:
+  push:
+    branches: [main]
+    paths: [Directory.Build.props]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read version
+        id: version
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          if ($version -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Version '$version' must look like 1.2.3 (MSI accepts only numeric versions)"
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=v$version"    >> $env:GITHUB_OUTPUT
+
+      - name: Check if release exists
+        id: check
+        run: |
+          gh release view "${{ steps.version.outputs.tag }}" --repo "${{ github.repository }}" *> $null
+          $exists = $LASTEXITCODE -eq 0
+          $global:LASTEXITCODE = 0
+          "exists=$($exists.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          if ($exists) { Write-Host "::notice::Release ${{ steps.version.outputs.tag }} already exists, skipping" }
+
+      - name: Setup .NET
+        if: steps.check.outputs.exists == 'false'
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build MSI
+        if: steps.check.outputs.exists == 'false'
+        run: ./build-msi.ps1
+
+      - name: Publish release
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          $msi = "installer/bin/x64/Release/AutoBrightness-${{ steps.version.outputs.version }}-x64.msi"
+          if (-not (Test-Path $msi)) { throw "MSI not found: $msi" }
+          gh release create "${{ steps.version.outputs.tag }}" $msi `
+            --repo "${{ github.repository }}" `
+            --target "${{ github.sha }}" `
+            --title "AutoBrightness ${{ steps.version.outputs.version }}" `
+            --generate-notes
